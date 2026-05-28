@@ -3,8 +3,12 @@ import MainLayout from "../layouts/MainLayout";
 import { Routes, Route } from "react-router-dom";
 import UserListPage from "../pages/UserList/UserListPage";
 import UserDetailPage from "../pages/UserDetail/UserDetailPage";
+import { useState } from "react";
 
 const AppRoutes = () => {
+
+  const [search, setSearch] = useState("");
+
   return (
     <Routes>
 
@@ -16,8 +20,8 @@ const AppRoutes = () => {
       <Route
         path="/"
         element={
-          <MainLayout>
-            <UserListPage />
+          <MainLayout onSearch={setSearch}>
+            <UserListPage search={search} />
           </MainLayout>
         }
       />

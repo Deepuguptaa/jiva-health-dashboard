@@ -1,15 +1,64 @@
-import { signInWithEmailAndPassword } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
+
 import { auth } from "../../firebase";
+
 import { useState } from "react";
 
 const LoginPage = () => {
+
   const [email, setEmail] =
     useState("");
 
   const [password, setPassword] =
     useState("");
 
+  const handleLogin = async () => {
+
+    try {
+
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      alert("Login Successful 😎");
+
+      window.location.href = "/";
+
+    } catch (error: any) {
+
+      alert(error.message);
+
+    }
+
+  };
+
+  const handleSignup = async () => {
+
+    try {
+
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      alert("Account Created 😎");
+
+    } catch (error: any) {
+
+      alert(error.message);
+
+    }
+
+  };
+
   return (
+
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-500 to-purple-600 p-6">
 
       <div className="bg-white shadow-2xl rounded-3xl p-10 w-full max-w-md">
@@ -41,36 +90,25 @@ const LoginPage = () => {
           />
 
           <button
-  onClick={async () => {
+            onClick={handleLogin}
+            className="w-full bg-black text-white py-3 rounded-xl hover:bg-gray-800 transition-all"
+          >
+            Login
+          </button>
 
-    try {
-
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      alert("Login Successful 😎");
-
-    } catch (error) {
-
-      alert("Invalid Email or Password");
-
-    }
-
-  }}
-
-  className="w-full bg-black text-white py-3 rounded-xl hover:bg-gray-800 transition-all"
->
-  Login
-</button>
+          <button
+            onClick={handleSignup}
+            className="w-full bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition-all"
+          >
+            Create Account
+          </button>
 
         </div>
 
       </div>
 
     </div>
+
   );
 };
 

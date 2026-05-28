@@ -13,18 +13,15 @@ import "react-calendar/dist/Calendar.css";
 import { Search } from "lucide-react";
 import { users } from "../../data/users";
 
-const UserListPage = () => {
-
-  const [search, setSearch] =
-    useState("");
-  const [active, setActive] =
-useState(true);
+const UserListPage = ({ search: navSearch = "" }: { search?: string }) => {
+  const [localSearch, setLocalSearch] = useState("");
+  const search = navSearch || localSearch;
+  const [aiSuggestion, setAiSuggestion] = useState("");
+  
 
   const [loading] =
   useState(false);
 
-  const [aiResult, setAiResult] =
-  useState("");
 
   const [currentPage, setCurrentPage] =
     useState(1);
@@ -95,27 +92,27 @@ const chartData = [
     month: "May",
     users: 90,
   },
-];
- const filteredUsers = userData.filter(
-  (user: any) =>
+]
+const filteredUsers = userData.filter(
+(user: any) =>
 
-    user.name
-      .toLowerCase()
-      .includes(search.toLowerCase())
+user.name
+.toLowerCase()
+.includes(search.toLowerCase())
 
-    ||
+||
 
-    user.email
-      .toLowerCase()
-      .includes(search.toLowerCase())
+user.role
+.toLowerCase()
+.includes(search.toLowerCase())
 
-    ||
+||
 
-    user.status
-      .toLowerCase()
-      .includes(search.toLowerCase())
+user.status
+.toLowerCase()
+.includes(search.toLowerCase())
+
 );
- 
 
   const sortedUsers = [...filteredUsers].sort(
     (a, b) => {
@@ -152,8 +149,8 @@ const chartData = [
     );
 
   const totalPages = Math.ceil(
-    filteredUsers.length / usersPerPage
-  );
+finalUsers.length / usersPerPage
+);
 
 
 if (loading) {
@@ -281,47 +278,18 @@ if (loading) {
   className="absolute left-3 top-3 text-gray-400"
   size={18}
 />
-       <input
-  type="text"
-
-  placeholder="Search user..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-className={`px-4 py-3 rounded-2xl border backdrop-blur-md shadow-lg w-full md:w-80 transition-all duration-300 ${
-  darkMode
-    ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400"
-    : "bg-white text-black"
-}`}
-/> 
 <input
   type="text"
-  placeholder={
-  aiResult || "Search user..."
-}
-  value={search}
-
-  onChange={(e) => {
-
-    const value = e.target.value;
-
-    setSearch(value);
-
-    setAiResult(value);
-
-  }}
-
-
-className={`px-4 py-3 rounded-2xl border backdrop-blur-md shadow-lg w-full md:w-80 transition-all duration-300 ${
-  darkMode
-    ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400"
-    : "bg-white text-black"
-}`}
+  placeholder="Search user..."
+  value={localSearch}
+  onChange={(e) => setLocalSearch(e.target.value)}
+  className={`px-4 py-3 rounded-2xl border backdrop-blur-md shadow-lg w-full md:w-80 transition-all duration-300 ${
+    darkMode
+      ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400"
+      : "bg-white text-black"
+  }`}
 />
-<h1 style={{ color: "red" }}>
 
-  AI Result: {search}
-
-</h1>
 
 <select
   value={sortType}
@@ -349,18 +317,45 @@ className={`px-4 py-3 rounded-2xl border backdrop-blur-md shadow-lg w-full md:w-
 
 </select>
 
-        <button 
-         onClick={() => setShowModal(true)}
-  className="bg-black text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition-all"
-><button
-className="bg-yellow-500 text-white px-4 py-2 rounded-xl mr-2"
+ <button
+  onClick={() => alert("Upgrade to Prime coming soon! 🚀")}
+  className="bg-yellow-500 text-white px-4 py-2 rounded-xl mr-2"
 >
-
-Upgrade to Prime
-
+  Upgrade to Prime
 </button>
-          Add User
-        </button>
+
+<button
+  onClick={() => setShowModal(true)}
+  className="bg-black text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition-all"
+>
+  Add User
+</button>
+<button
+ onClick={() => {
+    if (!localSearch) return;
+    const result = userData.filter((user: any) =>
+      user.name.toLowerCase().includes(localSearch.toLowerCase()) ||
+      user.role.toLowerCase().includes(localSearch.toLowerCase()) ||
+      user.status.toLowerCase().includes(localSearch.toLowerCase())
+    );
+    if (result.length > 0) {
+      setAiSuggestion(
+        `Mila: ${result.map((u: any) => u.name).join(", ")}`
+      );
+    } else {
+      setAiSuggestion("Koi user nahi mila!");
+    }
+  }}
+  className="bg-purple-600 text-white px-4 py-2 rounded-xl hover:bg-purple-700 transition-all"
+>
+  🤖 AI Search
+</button>
+
+{aiSuggestion && (
+  <div className="mt-2 p-3 bg-purple-50 rounded-xl text-purple-700 text-sm">
+    <strong>AI Result:</strong> {aiSuggestion}
+  </div>
+)}
       </div>
       </div>
       <div
@@ -603,7 +598,7 @@ Upgrade to Prime
 ) : (
 
  
-  currentUsers.map((user : any) => (
+currentUsers.map((user: any) => (
  <tr
  key={user.id}
   className={`border-b ${
@@ -618,21 +613,16 @@ Upgrade to Prime
 
         <td className="p-4">
 
-<button
-onClick={() =>
-setActive(!active)
-}
 
-className={`px-4 py-2 rounded-xl text-white ${
-active
-? "bg-green-500"
-: "bg-red-500"
-}`}
+<span
+  className={`px-3 py-1 rounded-full text-sm font-medium ${
+    user.status === "Active"
+      ? "bg-green-100 text-green-600"
+      : "bg-red-100 text-red-600"
+  }`}
 >
-
-{active ? "Active" : "Inactive"}
-
-</button>
+  {user.status}
+</span>
 
 </td>
 <td className="p-4">{user.joined}</td>
@@ -640,66 +630,46 @@ active
 <td className="p-4">
   {user.appointments}
 </td>
-
-<td className="p-4">
-
-  2 hours ago
-</td>
-          <Link
-            to={`/users/${user.id}`}
-            className="text-blue-600 font-medium"
-          >
-            View
-          </Link>
-           <button
+<td className="p-4 flex gap-3 items-center">
+  <Link
+    to={`/users/${user.id}`}
+    className="text-blue-600 font-medium"
+  >
+    View
+  </Link>
+  <button
     onClick={() => {
-
       setEditUser(user);
-
- setNewUser({
-  name: user.name,
-  email: user.email,
-  appointments: user.appointments,
-  status: user.status,
-});
-
+      setNewUser({
+        name: user.name,
+        email: user.email,
+        appointments: user.appointments,
+        status: user.status,
+      });
       setShowModal(true);
     }}
-
-    className="text-green-500 hover:text-green-700 font-semibold mr-4"
+    className="text-green-500 hover:text-green-700 font-semibold"
   >
     Edit
   </button>
- <button
-  onClick={() => {
-
-    setUserData(
-      userData.filter(
-        (u: any) => u.id !== user.id
-      )
-    );
-
-    setMessage("User Deleted!");
-
-    setTimeout(() => {
-      setMessage("");
-    }, 3000);
-
-  }}
-
-  className="text-red-500 hover:text-red-700 font-semibold ml-4"
->
-  Delete
-</button>
-        
-
-      </tr>
-    ))
-  )}
-   
+  <button
+    onClick={() => {
+      setUserData(
+        userData.filter((u: any) => u.id !== user.id)
+      );
+      setMessage("User Deleted!");
+      setTimeout(() => setMessage(""), 3000);
+    }}
+    className="text-red-500 hover:text-red-700 font-semibold"
+  >
+    Delete
+  </button>
+</td>
+</tr>
+ ))
+)}  
 </tbody>
-          
-        </table>
+</table>
    {totalPages > 1 && (
   <div className="flex justify-center items-center gap-4 mt-6">
 

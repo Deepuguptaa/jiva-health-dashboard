@@ -1,5 +1,10 @@
-import { Link, useLocation } from "react-router-dom";
+import { signOut } from "firebase/auth";
+import { auth } from "../firebase";
 import { useState } from "react";
+import {
+  Link,
+  useLocation,
+} from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -8,8 +13,10 @@ import {
 } from "lucide-react";
 const MainLayout = ({
   children,
+  onSearch,
 }: {
   children: React.ReactNode;
+  onSearch?: (val: string) => void;
 }) => {
     const location = useLocation();
     const [open, setOpen] = useState(false);
@@ -17,6 +24,9 @@ const MainLayout = ({
   useState(false);
   const [showNotification, setShowNotification] =
   useState(false);
+  const [search, setSearch] =
+  useState("");
+
   return (
     <div className="flex min-h-screen transition-all duration-500">
         <div className="md:hidden bg-black text-white p-4 flex justify-between items-center">
@@ -57,24 +67,28 @@ const MainLayout = ({
 </div>
 
         <ul className="space-y-4">
-        <li>
+<li>
   <Link
     to="/"
-    onClick={() => setOpen(false)}
-    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${
-  location.pathname === "/"
-    ? "bg-white text-black shadow-lg"
-    : "text-white hover:bg-gray-800 hover:translate-x-1"
-}`}
+    className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
+      location.pathname === "/"
+        ? "bg-white text-black"
+        : "hover:text-gray-300 hover:translate-x-1 transition duration-200"
+    }`}
   >
     <LayoutDashboard size={18} />
     Dashboard
   </Link>
 </li>
-  
+
 <li>
   <Link
-    to="/"
+    to="/users"
+    onClick={() => {
+
+      alert("Users Page 😎");
+
+    }}
     className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
       location.pathname.includes("/users")
         ? "bg-white text-black"
@@ -89,12 +103,13 @@ const MainLayout = ({
 
 <li>
   <Link
-    to="/"
-    className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
-  location.pathname.includes("/orders")
-    ? "bg-white text-black"
-    : "hover:text-gray-300 hover:translate-x-1 transition duration-200"
-}`}
+    to="/orders"
+    onClick={() => {
+
+      alert("Orders Page 😎");
+
+    }}
+    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:text-gray-300 hover:translate-x-1 transition duration-200"
   >
     <ShoppingCart size={18} />
     Orders
@@ -103,7 +118,12 @@ const MainLayout = ({
 
  <li>
   <Link
-    to="/"
+    to="/family"
+    onClick={() => {
+
+      alert("Family Members Page 😎");
+
+    }}
     className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
   location.pathname.includes("/family")
     ? "bg-white text-black"
@@ -115,8 +135,20 @@ const MainLayout = ({
   </Link>
 </li>
         </ul>
-        <button className="mt-10 w-full bg-white text-black py-2 rounded-lg font-medium hover:bg-gray-200 transition">
-  Logout
+        <button
+onClick={async () => {
+
+await signOut(auth);
+
+window.location.href = "/login";
+
+}}
+
+className="mt-10 w-full bg-white text-black py-2 rounded-lg font-medium hover:bg-gray-200 transition"
+>
+
+Logout
+
 </button>
       </div>
       <button
@@ -190,10 +222,18 @@ const MainLayout = ({
 
 
     <input
-      type="text"
-      placeholder="Search..."
-      className="border px-4 py-2 rounded-lg"
-    />
+  type="text"
+  placeholder="Search..."
+  value={search}
+
+  onChange={(e) => {
+  setSearch(e.target.value);
+  if (onSearch) onSearch(e.target.value);
+}}
+
+
+  className="border px-4 py-2 rounded-lg"
+/>
 <div className="relative">
 
   <img
@@ -206,21 +246,44 @@ const MainLayout = ({
   />
 
   {showProfile && (
-    <div className="absolute right-0 mt-3 w-44 bg-white shadow-2xl rounded-xl p-2 z-50">
+ <div className="absolute right-0 mt-3 w-44 bg-white shadow-2xl rounded-xl p-2 z-50">
 
-      <button className="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg">
-        My Profile
-      </button>
+  <button
+    onClick={() => {
 
-      <button className="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg">
-        Settings
-      </button>
+      alert("Profile Page Coming Soon 😎");
 
-      <button className="w-full text-left px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg">
-        Logout
-      </button>
+    }}
+    className="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg"
+  >
+    My Profile
+  </button>
 
-    </div>
+  <button
+    onClick={() => {
+
+      alert("Settings Coming Soon 😎");
+
+    }}
+    className="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg"
+  >
+    Settings
+  </button>
+
+  <button
+    onClick={async () => {
+
+      await signOut(auth);
+
+      window.location.href = "/login";
+
+    }}
+    className="w-full text-left px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg"
+  >
+    Logout
+  </button>
+
+</div>
   )}
 
 </div>
